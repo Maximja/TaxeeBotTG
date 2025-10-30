@@ -1,9 +1,12 @@
 import sqlite3
 from datetime import datetime
+import os
 
 
 class Database:
-    def __init__(self, db_name="taxi_bot.db"):
+    def __init__(self, db_name="../shared_db/taxi_bot.db"):
+        # Используем общую базу данных
+        os.makedirs(os.path.dirname(db_name), exist_ok=True)
         self.db_name = db_name
         self.init_db()
 
@@ -25,6 +28,18 @@ class Database:
                 status TEXT DEFAULT 'актуально',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 resolved_at TIMESTAMP NULL
+            )
+        ''')
+
+        # Таблица комментариев (если нужно для веб-панели)
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS comments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                problem_id INTEGER NOT NULL,
+                author TEXT NOT NULL,
+                comment_text TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (problem_id) REFERENCES problems (id) ON DELETE CASCADE
             )
         ''')
 
